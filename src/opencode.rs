@@ -116,6 +116,48 @@ mod tests {
         );
     }
 
+    /// Issue 01 of spec 2026-11-25-agents-review: OTTY starts only the
+    /// commands the `starts` rules of a part declare, so every command
+    /// the part returns is declared: a new session and a continued one,
+    /// in the default data folder, one named `opencode` elsewhere
+    /// (`XDG_DATA_HOME`) and one of another name (`OPENCODE_DB`).
+    #[test]
+    fn every_command_the_part_returns_is_declared() {
+        let host = host();
+        let added = |folder: &str| Profile {
+            agent: AGENT.to_string(),
+            folder: folder.to_string(),
+            is_default: false,
+        };
+        let profiles = [
+            default_profile(&host),
+            added("/home/dev/work/opencode"),
+            added("/home/dev/work/oc-data"),
+        ];
+
+        let commands: Vec<Command> = profiles
+            .iter()
+            .flat_map(|profile| {
+                [
+                    OpenCode::launch(profile, None),
+                    OpenCode::launch(profile, Some(SHOP_SESSION)),
+                ]
+            })
+            .collect();
+
+        for command in &commands {
+            let checked = host.check_agent_start(AGENT, command);
+            assert_eq!(checked, Ok(()), "{command:?}");
+        }
+        assert!(
+            commands
+                .iter()
+                .any(|command| command.env.iter().any(|(name, _)| {
+                    name == DATABASE_VARIABLE
+                }))
+        );
+    }
+
     /// Spec 2026-11-23-accounts-apart-from-profiles, Decision 11: OpenCode
     /// is an agent only. The fixture data folder keeps a ChatGPT login and
     /// a DeepSeek key, and the profile is found with no word on them.

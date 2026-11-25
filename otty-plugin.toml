@@ -5,7 +5,7 @@
 [plugin]
 id = "opencode"
 name = "OpenCode"
-version = "0.0.1"
+version = "0.0.2"
 description = "OpenCode sessions and usage in OTTY."
 repository = "https://github.com/otty-shell/opencode-plugin"
 license = "Apache-2.0"
@@ -29,6 +29,20 @@ tested_version = "2.3.2"
 [agents.agent.install]
 command = ["sh", "-c", "curl -fsSL https://opencode.ai/v2/install | bash"]
 page = "https://opencode.ai/docs"
+
+# The commands the part returns, which OTTY starts in a terminal tab the
+# user sees, and refuses any other: `opencode` for a new session and
+# `opencode -s <session>` to continue one. A profile outside the default
+# folder sets `XDG_DATA_HOME` to the folder above its data folder, or
+# `OPENCODE_DB` to its database when the folder has another name. `*` is
+# any one word.
+[[agents.agent.starts]]
+args = []
+env = ["XDG_DATA_HOME", "OPENCODE_DB"]
+
+[[agents.agent.starts]]
+args = ["-s", "*"]
+env = ["XDG_DATA_HOME", "OPENCODE_DB"]
 
 # Apply only while a function of this part runs. The database is opened
 # read-only by OTTY; the plugin never writes to it.
