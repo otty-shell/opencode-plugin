@@ -6,9 +6,8 @@
 //! The database has two shapes, and both are read when there: the first
 //! (OpenCode 1) with the tables `session` and `message`, the second
 //! (OpenCode 2) with `session_v2` and `session_message`. The logins of
-//! the `credential` table are never read, and its `value` column is a key
-//! column the SQL never sees as text. The text of a conversation is kept in other
-//! tables, which the plugin never reads.
+//! the `credential` table are never read. The text of a conversation is
+//! kept in other tables, which the plugin never reads.
 
 use otty_plugin_sdk::agents::{Place, PlaceItem, PlaceKind};
 use otty_plugin_sdk::sqlite::{self, Param, Value};
@@ -434,33 +433,6 @@ mod tests {
         ids.sort();
         ids.dedup();
         assert_eq!(ids.len() as u64, count);
-    }
-
-    /// The SQL of the plugin never sees a key: naming the key column
-    /// anywhere but as a result column is refused, and so is the column
-    /// without the rowid of its table.
-    #[test]
-    fn a_key_column_is_never_read_as_text() {
-        let data = DataFolder::new();
-        let made_up = data.first_shape();
-        made_up.credential("cred_1", "deepseek", r#"{"type":"key","key":"k"}"#);
-        let path = data.file("opencode.db");
-
-        let filtered = data.run(|| {
-            sqlite::query(
-                &path,
-                "SELECT rowid FROM credential WHERE value LIKE '%sk-%'",
-                &[],
-            )
-        });
-        let without_rowid = data
-            .run(|| sqlite::query(&path, "SELECT value FROM credential", &[]));
-
-        assert!(
-            matches!(filtered, Err(HostError::NotAllowed(_))),
-            "{filtered:?}"
-        );
-        assert!(without_rowid.is_err());
     }
 
     #[test]

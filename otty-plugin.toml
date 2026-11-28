@@ -1,11 +1,15 @@
 # The manifest of the official OpenCode plugin: one agent part and no
 # provider part. OpenCode keeps its logins, sessions and answers in its
 # data folder, `~/.local/share/opencode` (`XDG_DATA_HOME` moves it), and
-# in the SQLite database `opencode.db` there (`OPENCODE_DB` moves it).
+# in the SQLite database `opencode.db` there (`OPENCODE_DB` moves it). A
+# plugin declares no permissions: it has full access to the computer,
+# and the user installs it because they trust its authors. This one reads
+# no login: OpenCode is an agent only in OTTY, and the part never reads
+# `auth.json` or the `credential` table of the database.
 [plugin]
 id = "opencode"
 name = "OpenCode"
-version = "0.0.2"
+version = "0.0.3"
 description = "OpenCode sessions and usage in OTTY."
 repository = "https://github.com/otty-shell/opencode-plugin"
 license = "Apache-2.0"
@@ -22,6 +26,10 @@ program = "opencode"
 # shell may not have on its PATH; OTTY then starts it by this path.
 program_places = ["~/.opencode/bin/opencode"]
 tested_version = "2.3.2"
+# `XDG_DATA_HOME` moves the folder above the data folder; a profile
+# outside the default folder sets it, or `OPENCODE_DB` to its database
+# when the folder has another name.
+folder_env = "XDG_DATA_HOME"
 
 # Offered when OTTY finds the program nowhere: OpenCode's install
 # script, as its page gives it (it puts the program in
@@ -29,41 +37,3 @@ tested_version = "2.3.2"
 [agents.agent.install]
 command = ["sh", "-c", "curl -fsSL https://opencode.ai/v2/install | bash"]
 page = "https://opencode.ai/docs"
-
-# The commands the part returns, which OTTY starts in a terminal tab the
-# user sees, and refuses any other: `opencode` for a new session and
-# `opencode -s <session>` to continue one. A profile outside the default
-# folder sets `XDG_DATA_HOME` to the folder above its data folder, or
-# `OPENCODE_DB` to its database when the folder has another name. `*` is
-# any one word.
-[[agents.agent.starts]]
-args = []
-env = ["XDG_DATA_HOME", "OPENCODE_DB"]
-
-[[agents.agent.starts]]
-args = ["-s", "*"]
-env = ["XDG_DATA_HOME", "OPENCODE_DB"]
-
-# Apply only while a function of this part runs. The database is opened
-# read-only by OTTY; the plugin never writes to it.
-[agents.agent.permissions]
-read = ["~/.local/share/opencode/**", "{XDG_DATA_HOME}/opencode/**"]
-sqlite = ["~/.local/share/opencode/*.db", "{XDG_DATA_HOME}/opencode/*.db", "{OPENCODE_DB}"]
-env = ["XDG_DATA_HOME", "OPENCODE_DB"]
-
-# Where the keys are. The part reads no login: OpenCode is an agent only
-# in OTTY. The logins are still declared as keys, since `read` and
-# `sqlite` above cover their file and their table: a declared key file is
-# refused as plain bytes and a declared key column reads as `NULL`, so no
-# key ever reaches the part as text.
-# The logins of `opencode auth login`, by the id of their provider.
-[[agents.agent.permissions.keys]]
-files = ["~/.local/share/opencode/auth.json", "{XDG_DATA_HOME}/opencode/auth.json"]
-fields = ["/*/key", "/*/access", "/*/refresh"]
-
-# The logins of the `credential` table: its `value` column is JSON.
-[[agents.agent.permissions.keys]]
-sqlite = ["~/.local/share/opencode/*.db", "{XDG_DATA_HOME}/opencode/*.db", "{OPENCODE_DB}"]
-table = "credential"
-column = "value"
-fields = ["/key", "/access", "/refresh"]

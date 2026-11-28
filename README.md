@@ -13,8 +13,8 @@ It is an agent only: it has no provider part and no login code.
 OpenCode works with no login, with its free models, so the part never
 says a login is missing and asks the user for nothing. The logins
 OpenCode keeps, in `auth.json` and in the `credential` table, are never
-read; the manifest still declares them as keys, so OTTY never gives
-them to the part as text.
+read. Like every OTTY plugin it has full access to the computer, so this
+is the plugin's own rule, not one OTTY enforces.
 
 OTTY opens the database read-only, so the plugin never writes to it.
 

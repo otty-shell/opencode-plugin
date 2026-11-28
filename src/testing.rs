@@ -249,26 +249,6 @@ impl MadeUpDatabase {
             .expect("add a message");
     }
 
-    /// Adds a login of the provider `integration` with the JSON `value`,
-    /// as OpenCode keeps it in its `credential` table, and gives its
-    /// rowid.
-    pub(crate) fn credential(
-        &self,
-        id: &str,
-        integration: &str,
-        value: &str,
-    ) -> i64 {
-        self.connection
-            .execute(
-                "INSERT INTO credential (id, integration_id, label, value)
-                 VALUES (?1, ?2, 'Imported', ?3)",
-                params![id, integration, value],
-            )
-            .expect("add a credential");
-
-        self.connection.last_insert_rowid()
-    }
-
     fn create(path: &Path, tables: &str) -> Self {
         let connection = Connection::open(path).expect("create the database");
         connection

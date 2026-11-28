@@ -16,9 +16,8 @@
 //!
 //! OTTY opens the database read-only and never migrates it, while
 //! OpenCode may be writing to it at the same time. The logins OpenCode
-//! keeps, in `auth.json` and in the `credential` table, are never read;
-//! the manifest still declares them as keys, so the host never gives
-//! them as text.
+//! keeps, in `auth.json` and in the `credential` table, are never read:
+//! the plugin has full access, so its code keeps away from them.
 
 // A `ReadError` may hold a need, a record the contract can not box.
 #![allow(clippy::result_large_err)]
