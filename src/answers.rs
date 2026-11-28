@@ -9,7 +9,7 @@
 
 use std::collections::BTreeMap;
 
-use otty_plugin_sdk::agents::{Answers, PlaceItem, ReadError, RecordCounts};
+use otty_plugin_sdk::agents::{PlaceItem, ReadError, RecordCounts, Spend};
 
 use crate::database::{Database, SessionRow, database_path};
 use crate::message::{Record, read_record};
@@ -28,11 +28,11 @@ struct Seen {
 
 /// Every answer in the database of `item`, the database itself or its
 /// write-ahead log. No database gives no answers.
-pub(crate) fn read_answers(item: &PlaceItem) -> Result<Answers, ReadError> {
+pub(crate) fn read_spend(item: &PlaceItem) -> Result<Spend, ReadError> {
     let path = database_path(item);
 
     let Some(database) = Database::open(path).map_err(ReadError::Host)? else {
-        return Ok(Answers {
+        return Ok(Spend {
             answers: Vec::new(),
             records: RecordCounts::default(),
         });
@@ -73,7 +73,7 @@ pub(crate) fn read_answers(item: &PlaceItem) -> Result<Answers, ReadError> {
         records.saw_version(&version);
     }
 
-    Ok(Answers { answers, records })
+    Ok(Spend { answers, records })
 }
 
 /// The folder of each session of `sessions` that names one, by its id. A
@@ -169,10 +169,10 @@ mod tests {
         first_shape_answer("openai", "gpt-5.5", (input, 2, 1, 100, 0), cost)
     }
 
-    fn read(data: &DataFolder, name: &str) -> Answers {
+    fn read(data: &DataFolder, name: &str) -> Spend {
         let item = data.item(name);
 
-        data.run(|| read_answers(&item))
+        data.run(|| read_spend(&item))
             .expect("the database is read")
     }
 

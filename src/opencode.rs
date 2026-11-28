@@ -3,8 +3,8 @@
 
 use otty_plugin_sdk::Command;
 use otty_plugin_sdk::agents::{
-    Agent, Answers, Place, PlaceItem, Profile, ProfilePlace, ProfileStatus,
-    ReadError, Session,
+    Agent, Place, PlaceItem, Profile, ProfilePlace, ProfileStatus, ReadError,
+    Session, Spend,
 };
 
 use crate::database::{Database, database_places};
@@ -59,11 +59,11 @@ impl Agent for OpenCode {
             .unwrap_or_default()
     }
 
-    fn read_answers(
+    fn read_spend(
         _profile: &Profile,
         item: &PlaceItem,
-    ) -> Result<Answers, ReadError> {
-        answers::read_answers(item)
+    ) -> Result<Spend, ReadError> {
+        answers::read_spend(item)
     }
 
     /// `opencode` for a new session, `opencode -s <id>` to continue one.
@@ -226,23 +226,23 @@ mod tests {
         let profile = default_profile(&host);
 
         let items = host.place_items(AGENT, &OpenCode::spend_places(&profile));
-        let answers = as_part(&host, || {
-            OpenCode::read_answers(&profile, &items[0]).expect("the answers")
+        let spend = as_part(&host, || {
+            OpenCode::read_spend(&profile, &items[0]).expect("the spend")
         });
 
-        assert_eq!(answers.answers.len(), 3);
+        assert_eq!(spend.answers.len(), 3);
         assert!(
-            answers.answers.iter().any(|answer| {
+            spend.answers.iter().any(|answer| {
                 answer.session.as_deref() == Some(SHOP_SESSION)
             })
         );
         assert!(
-            answers.answers.iter().all(|answer| matches!(
+            spend.answers.iter().all(|answer| matches!(
                 answer.cost,
                 Some(AnswerCost::Written(_))
             ))
         );
-        assert_eq!((answers.records.seen, answers.records.understood), (3, 3));
+        assert_eq!((spend.records.seen, spend.records.understood), (3, 3));
     }
 
     /// A database kept in memory has no file: nothing to read.
