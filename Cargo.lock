@@ -231,7 +231,7 @@ dependencies = [
 
 [[package]]
 name = "otty-plugin-opencode"
-version = "0.1.15"
+version = "0.0.1"
 dependencies = [
  "otty-plugin-sdk",
  "rusqlite",

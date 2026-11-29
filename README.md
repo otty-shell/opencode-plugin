@@ -72,8 +72,8 @@ Set the same `version` in `otty-plugin.toml` and `Cargo.toml`, commit,
 and push the tag `v<version>`:
 
 ```sh
-git tag v0.1.12
-git push origin v0.1.12
+git tag v0.0.1
+git push origin v0.0.1
 ```
 
 The workflow `.github/workflows/release.yml` checks that the tag equals
