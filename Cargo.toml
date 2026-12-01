@@ -12,9 +12,9 @@ rust-version = "1.96.0"
 crate-type = ["cdylib"]
 
 [dependencies]
-# The SDK comes from the `agents` branch of OTTY until OTTY tags a release
+# The SDK comes from the `main` branch of OTTY until OTTY tags a release
 # with it.
-otty-plugin-sdk = { git = "https://github.com/otty-shell/otty", branch = "agents" }
+otty-plugin-sdk = { git = "https://github.com/otty-shell/otty", branch = "main" }
 serde_json = "1.0.149"
 
 [dev-dependencies]

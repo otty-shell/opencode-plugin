@@ -28,7 +28,7 @@ OpenCode's page, `https://opencode.ai/docs`.
 
 ## Build
 
-The plugin takes `otty-plugin-sdk` from the `agents` branch of the OTTY
+The plugin takes `otty-plugin-sdk` from the `main` branch of the OTTY
 repository (`Cargo.toml`). The first build pins the SDK in `Cargo.lock`
 to the newest commit of that branch; commit the lock, and run `cargo
 update -p otty-plugin-sdk` to take a newer SDK. Its tests run natively
